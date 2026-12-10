@@ -6,7 +6,7 @@ Inscripción
 
 **domingo, 13 de diciembre** 4:00 p. m. y 7:00 p. m.
 
-Concierto del Instituto Nacional Albergamo. Entrada: inscríbase para apartar su lugar.
+Concierto del Instituto Nacional Albert. Entrada: inscríbase para apartar su lugar.
 
 ## ¿A qué hora asistirá?
 
