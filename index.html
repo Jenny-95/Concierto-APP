@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Concierto Camus</title>
-<meta name="claude:search" content="Página de inscripción al concierto de la banda filarmónica de instituto. La persona elige la hora, llena sus datos, agrega hasta cinco invitados y recibe una entrada con código QR por persona. Se ve bien en celular. Parecido a una página de registro de eventos o entradas.">
+<meta name="claude:search" content="Página de inscripción gratuita a un concierto de una banda filarmónica de instituto. La persona elige la hora, llena sus datos, agrega hasta cinco invitados y recibe una entrada con código QR por persona. Se ve bien en celular. Parecido a una página de registro de eventos o entradas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -177,14 +177,14 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 (function(){
 var EVENT={
   title:'Concierto Camus Banda Filarmónica',
-  note:'Concierto del Instituto Nacional Albert. Entrada: inscríbase para apartar su lugar.',
+  note:'Concierto del Instituto Nacional Albergamo. Entrada gratuita: inscríbase para apartar su lugar.',
   max:5,
   days:[
     {id:'dom',label:'Domingo, 13 de diciembre',short:'domingo, 13 de diciembre',times:['4:00 p. m.','7:00 p. m.']}
   ],
   codes:[['sv','+503'],['gt','+502'],['hn','+504'],['mx','+52'],['us','+1']]
 };
-var KEY='concierto-inscripcion';
+var KEY='rey-prometido-inscripcion';
 var $=function(s,r){return (r||document).querySelector(s)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rnd(n){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='';var b=new Uint8Array(n);(window.crypto||{getRandomValues:function(x){for(var i=0;i<x.length;i++)x[i]=Math.random()*256}}).getRandomValues(b);for(var i=0;i<n;i++)o+=a[b[i]%a.length];return o}
@@ -217,7 +217,7 @@ function star(x,y,s){return STAR.replace('{x}',x).replace('{y}',y).split('{s}').
 
 function banner(){
   return '<div class="banner" role="img" aria-label="'+esc(EVENT.title)+', domingo 13 de diciembre">'+
-    '<div class="t"><span class="l1">Instituto Nacional Albert</span><span class="l2">Camus</span><span class="l3">Banda Filarmónica</span><span class="date">Domingo 13 de Diciembre</span></div>'+
+    '<div class="t"><span class="l1">Instituto Nacional Albergamo</span><span class="l2">Camus</span><span class="l3">Banda Filarmónica</span><span class="date">Domingo 13 de Diciembre</span></div>'+
     star('73%','30%',16)+star('27%','64%',30)+
     '<svg class="swirl" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48c40-26 70 18 110-6s60-20 90-2 64 22 100-4 70-12 100 6"/><path d="M0 56c50-20 80 8 130-8s70-12 100 0 70 16 170-6"/></svg>'+
   '</div>';
@@ -257,7 +257,7 @@ function renderForm(){
   '</section>'+
   '<section class="card"><h2>Agregue a sus invitados aquí</h2><p class="sub" style="margin-bottom:0">Su familia o quien vaya con usted: hasta '+EVENT.max+' personas en total, contándole a usted.</p>'+
     '<div id="guests"></div><button type="button" class="btn-soft" id="addG">'+ICON.plus+' Agregar a otra persona</button><p class="count" id="count"></p><div class="err" id="eGuests"></div></section>'+
-  '<section class="card"><h2>Costo</h2><div class="free" style="margin-top:12px"><div class="gift">'+ICON.gift+'</div><div><h3>Gratis</h3><p>Este evento tiene costo. Solo complete sus datos y aparte su lugar.</p></div></div></section>'+
+  '<section class="card"><h2>Costo</h2><div class="free" style="margin-top:12px"><div class="gift">'+ICON.gift+'</div><div><h3>Gratis</h3><p>Este evento no tiene costo. Solo complete sus datos y aparte su lugar.</p></div></div></section>'+
   '<p class="formerr" id="eForm" role="alert"></p>'+
   '<button class="cta" type="submit">Inscribirme</button></form>';
 
@@ -347,7 +347,7 @@ function renderDone(r){
     var svg=qrSvg(ticketUrl(r,p));
     return '<div class="ticket"><div class="qr">'+(svg||'<div class="qr-fallback">Código no disponible</div>')+'</div>'+
       '<div class="nm">'+esc(p.name)+'</div><div class="fr">Entrada gratis</div><div class="va">Va a: '+va+'</div><code>'+p.code+'</code></div>'}).join('');
-  var list=r.people.map(function(p){return '<li><span>'+esc(p.name)+'</span><span>Entrada</span></li>'}).join('');
+  var list=r.people.map(function(p){return '<li><span>'+esc(p.name)+'</span><span>Entrada gratis</span></li>'}).join('');
   $('#main').innerHTML=
   '<section class="card"><div class="status"><span class="ok">Inscripción confirmada</span><span style="color:var(--muted);font-size:12.5px">Sin costo</span></div>'+
     '<div class="tip"><div><b>Su entrada con código QR</b><small>Muéstrelo en la entrada. Tome una captura de pantalla para tenerlo a mano aunque cierre esta página.</small></div><button type="button" class="cta" id="copy">Copiar código</button></div>'+
