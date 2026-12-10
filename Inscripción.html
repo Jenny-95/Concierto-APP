@@ -1,0 +1,489 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Rey Prometido Inscripción</title>
+<meta name="claude:search" content="Página de inscripción gratuita a un evento de iglesia en dos días y cuatro horarios. La persona elige fecha y hora, llena sus datos, agrega hasta cinco invitados y recibe una entrada con código QR por persona. Se ve bien en celular. Parecido a una página de registro de eventos o entradas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+/* Layout: banner oscuro arriba, tarjetas crema que se montan sobre él; una sola columna de 560px */
+:root{
+  --wine:#5c0a0e;
+  --wine-deep:#260406;
+  --wine-mid:#7a1218;
+  --cream:#f7f3ec;
+  --card:#ffffff;
+  --ink:#1f1415;
+  --muted:#6b5f5f;
+  --line:#ddd3c8;
+  --chip:#f1ece3;
+  --ok:#2f7d4f;
+  --err:#b3261e;
+  --f-display:'Anton','Impact','Arial Narrow',sans-serif;
+  --f-body:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-script:'Cormorant Garamond','Georgia',serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--cream);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+.wrap{width:100%;max-width:600px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--f-display);font-weight:400;text-transform:uppercase;margin:0;letter-spacing:.01em}
+
+/* Hero */
+.hero{background:radial-gradient(120% 70% at 50% 0%,#5a0d13 0%,var(--wine-deep) 70%);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:84px}
+.banner{position:relative;aspect-ratio:16/10;max-width:100%;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 40px rgba(0,0,0,.45);background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(90% 90% at 50% 40%,#8a1a22 0%,#6a0f16 55%,#4a090e 100%);
+  display:grid;place-items:center;text-align:center;color:#f6e6d6}
+.banner .t{font-family:var(--f-script);font-style:italic;font-weight:700;line-height:.86;position:relative}
+.banner .l1{font-size:clamp(18px,5.4vw,30px);display:block;text-align:left;padding-left:2%}
+.banner .l1 em{font-size:1.9em;font-style:italic;margin-left:.1em}
+.banner .l2{font-size:clamp(40px,13.5vw,74px);display:block;margin-top:-.08em;letter-spacing:-.01em}
+.banner .date{font-family:var(--f-body);font-style:normal;font-weight:500;font-size:clamp(11px,3vw,14px);letter-spacing:.02em;display:block;margin-top:10px}
+.banner svg.star{position:absolute;fill:#f6e6d6}
+.banner svg.swirl{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;stroke:rgba(246,230,214,.28);fill:none;stroke-width:1.5}
+.pill{display:inline-flex;align-items:center;gap:6px;margin-top:24px;padding:4px 11px;border:1px solid rgba(255,255,255,.35);border-radius:99px;background:rgba(255,255,255,.08);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.hero h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin-top:10px;text-wrap:balance}
+.when{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}
+.when div{display:flex;gap:8px;align-items:center}
+.when svg{flex:none;opacity:.8}
+.when span{opacity:.85}
+.note{margin:8px 0 0;font-size:12px;opacity:.85}
+
+/* Cards */
+main{margin-top:-60px;display:flex;flex-direction:column;gap:14px;padding-bottom:max(40px,env(safe-area-inset-bottom,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 18px;box-shadow:0 6px 20px rgba(60,20,20,.08);min-width:0}
+.card h2{font-size:22px;color:var(--wine);line-height:1.1}
+.sub{margin:2px 0 12px;color:var(--muted);font-size:12.5px}
+
+/* Dias */
+.days{display:flex;flex-direction:column;gap:10px}
+.day{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.day-h{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:0;text-align:left;cursor:pointer}
+.day-h>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.day-h b{font-weight:500;font-size:13.5px}
+.day-h small{font-size:11.5px;color:#2b6cb0}
+.day-h svg{flex:none;color:var(--muted)}
+.day.open .chev{transform:rotate(180deg)}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-top:1px solid var(--line);background:#fbf9f5}
+.time{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--chip);cursor:pointer;font-weight:500;font-size:13px}
+.time i{width:17px;height:17px;border:1.5px solid #a89c92;border-radius:50%;background:#fff;flex:none}
+.time.on{border-color:var(--wine);background:#fff;box-shadow:0 0 0 1px var(--wine) inset}
+.time.on i{border-color:var(--wine);background:radial-gradient(var(--wine) 0 45%,#fff 50%)}
+
+/* Campos */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;margin-top:12px;min-width:0}
+.grid2 .field{margin-top:0}
+.grid2{margin-top:12px}
+label,.lbl{font-size:12.5px;font-weight:500}
+input[type=text],input[type=email],input[type=tel],input[type=number],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;min-width:0;appearance:none;-webkit-appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236b5f5f' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+input::placeholder{color:#a79b92}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--wine-mid);outline-offset:2px}
+.has-err input,.has-err select{border-color:var(--err)}
+.err{color:var(--err);font-size:11.5px;min-height:0}
+.phone{display:grid;grid-template-columns:96px 1fr;gap:8px}
+.age{max-width:50%}
+.toggle{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.toggle>div{flex:1;min-width:0}
+.toggle b{display:block;font-weight:500;font-size:13px}
+.toggle small{color:var(--muted);font-size:11.5px}
+.sw{position:relative;width:46px;height:26px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.sw span{position:absolute;inset:0;border-radius:99px;background:#cfc6bc;transition:background .15s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked+span{background:var(--wine)}
+.sw input:checked+span::after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:2px solid var(--wine-mid);outline-offset:2px}
+
+/* Invitados */
+.guest{display:grid;grid-template-columns:1fr 84px 36px;gap:8px;align-items:end;margin-top:10px}
+.guest .field{margin-top:0}
+.x{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--chip);cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
+.btn-soft{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:9px 16px;border:1px solid var(--line);border-radius:99px;background:var(--chip);cursor:pointer;font-weight:500;font-size:13px}
+.btn-soft[disabled]{opacity:.5;cursor:not-allowed}
+.count{margin:10px 0 0;font-size:12px;color:var(--muted)}
+
+/* Costo */
+.free{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fdf8f4}
+.gift{width:42px;height:42px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;flex:none}
+.free h3{font-family:var(--f-display);font-weight:400;font-size:28px;color:var(--wine);margin:0;line-height:1}
+.free p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+
+.cta{width:100%;padding:15px;border:0;border-radius:99px;background:var(--wine);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.cta:active{background:var(--wine-deep)}
+.formerr{color:var(--err);text-align:center;font-size:12.5px;margin:0}
+
+/* Confirmacion */
+.status{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ok{background:var(--ok);color:#fff;font-weight:600;font-size:11px;padding:3px 9px;border-radius:99px}
+.tip{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 14px;border:1px solid #ecc9c5;border-radius:12px;background:#fdf3f1}
+.tip div{flex:1 1 200px;min-width:0}
+.tip b{display:block;font-size:13px}
+.tip small{font-size:11.5px;color:var(--muted)}
+.tip .cta{width:auto;padding:10px 18px;font-size:13px}
+.tickets{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.ticket{border:1px solid var(--line);border-radius:16px;padding:18px 14px;text-align:center;background:#fff}
+.qr{width:min(190px,60%);margin:0 auto 12px;display:block;aspect-ratio:1}
+.qr svg{width:100%;height:100%;display:block}
+.qr-fallback{display:grid;place-items:center;aspect-ratio:1;border:2px dashed var(--line);border-radius:12px;font-size:12px;color:var(--muted)}
+.ticket .nm{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.ticket .fr{font-size:12px;color:var(--muted);margin-top:2px}
+.ticket .va{font-size:12px;font-weight:600;margin-top:6px}
+.ticket code{display:block;margin-top:4px;font-size:11.5px;color:#555;letter-spacing:.06em;overflow-wrap:anywhere}
+.people{list-style:none;margin:6px 0 0;padding:0}
+.people li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.people li:first-child{border-top:0}
+.people span:last-child{color:var(--muted);font-size:12px;flex:none}
+.meta{margin:12px 0 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.ghost{width:100%;padding:12px;border:1px solid var(--line);border-radius:99px;background:transparent;cursor:pointer;color:var(--muted);font-size:13px}
+/* Puerta */
+.hero a.back,.foot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.foot{text-align:center;font-size:12px;color:var(--muted);padding-bottom:max(28px,env(safe-area-inset-bottom,0px))}
+.scanrow{display:flex;gap:8px;margin-top:4px}
+.scanrow input{flex:1}
+.scanrow .cta{width:auto;padding:0 20px;border-radius:12px}
+.res{margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.res.good{background:#eef7f1;border-color:#a9d3b8}
+.res.warn{background:#fff6e5;border-color:#ecc983}
+.res.bad{background:#fdf0ee;border-color:#e8b4ae}
+.res .rt{font-weight:600;font-size:13px}
+.res .rn{font-family:var(--f-display);font-size:26px;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere}
+.res .rm{font-size:12.5px;color:var(--muted)}
+.big{font-family:var(--f-display);font-size:64px;line-height:1;color:var(--wine);margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.live{font-size:11.5px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#b9ada3}
+.live.on{color:var(--ok)}.live.on::before{background:var(--ok)}
+.srow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+.recent li{align-items:center}
+.recent li>span:first-child{min-width:0;overflow-wrap:anywhere}
+.recent li>span:last-child{display:flex;align-items:center;gap:10px;color:var(--ink);font-variant-numeric:tabular-nums}
+.mut{color:var(--muted);font-size:11.5px}
+.undo{border:1px solid var(--line);background:var(--chip);border-radius:99px;padding:3px 10px;font-size:11.5px;cursor:pointer;color:var(--muted)}
+.undo.arm{background:var(--err);border-color:var(--err);color:#fff}
+@media (max-width:380px){.times{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.age{max-width:100%}.guest{grid-template-columns:1fr 70px 36px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div id="hero" class="hero"><div class="wrap" id="heroIn"></div></div>
+<div class="wrap"><main id="main"></main><p class="foot" id="foot"></p></div>
+
+<script>
+(function(){
+var EVENT={
+  title:'La Historia del Rey Prometido',
+  note:'Evento para toda la iglesia. Se realizará en el campus Cuscatlán.',
+  max:5,
+  days:[
+    {id:'sab',label:'Sábado, 12 de diciembre',short:'sábado, 12 de diciembre',times:['4:00 p. m.','7:00 p. m.']},
+    {id:'dom',label:'Domingo, 13 de diciembre',short:'domingo, 13 de diciembre',times:['4:00 p. m.','7:00 p. m.']}
+  ],
+  campuses:['Cuscatlán','San Salvador','Santa Tecla','Soyapango','San Miguel','Santa Ana'],
+  codes:[['sv','+503'],['gt','+502'],['hn','+504'],['mx','+52'],['us','+1']]
+};
+var KEY='rey-prometido-inscripcion';
+var $=function(s,r){return (r||document).querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function rnd(n){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='';var b=new Uint8Array(n);(window.crypto||{getRandomValues:function(x){for(var i=0;i<x.length;i++)x[i]=Math.random()*256}}).getRandomValues(b);for(var i=0;i<n;i++)o+=a[b[i]%a.length];return o}
+
+/* Enlace público de esta página: el QR de cada entrada apunta aquí */
+var ARTIFACT_URL='https://claude.ai/artifact/YNHfSDjbV1XUCmhjVy8LiT';
+var SLOTS=[];
+EVENT.days.forEach(function(d){d.times.forEach(function(t){SLOTS.push({day:d.id,time:t,label:d.short+' · '+t})})});
+function slotIdx(day,time){for(var i=0;i<SLOTS.length;i++)if(SLOTS[i].day===day&&SLOTS[i].time===time)return i;return 0}
+var B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32e(str){var by=new TextEncoder().encode(str),bits=0,val=0,out='';by.forEach(function(b){val=(val<<8)|b;bits+=8;while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5;val&=(1<<bits)-1}});if(bits>0)out+=B32[(val<<(5-bits))&31];return out}
+function b32d(s){var bits=0,val=0,arr=[];for(var i=0;i<s.length;i++){var k=B32.indexOf(s.charAt(i));if(k<0)return null;val=(val<<5)|k;bits+=5;if(bits>=8){arr.push((val>>>(bits-8))&255);bits-=8;val&=(1<<bits)-1}}try{return new TextDecoder().decode(new Uint8Array(arr))}catch(_){return null}}
+function ticketUrl(r,p){return ARTIFACT_URL+'#t-'+p.code+'-'+slotIdx(r.day,r.time)+'-'+r.code.replace('-','')+'-'+b32e(String(p.name).slice(0,40))}
+function parseTicket(str){
+  var m=String(str||'').match(/t-([A-Za-z0-9]{16})-(\d{1,2})-([A-Za-z0-9]{8})-([A-Z2-7]+)/);
+  if(!m)return null;var nm=b32d(m[4]);if(!nm||+m[2]>=SLOTS.length)return null;
+  return {person:m[1],slot:+m[2],reg:m[3].slice(0,4)+'-'+m[3].slice(4),name:nm};
+}
+function cap(n){try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(function(){return null}):Promise.resolve(null)}catch(_){return Promise.resolve(null)}}
+function timeStr(ms){try{return new Date(ms).toLocaleTimeString('es-SV',{hour:'numeric',minute:'2-digit',hour12:true})}catch(_){return ''}}
+
+var ICON={
+  cal:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2"/></svg>',
+  chev:'<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  gift:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5c-1-3.5-5-4-5-1.5 0 1.500 2.500 1.500 5 1.500zm0 0c1-3.500 5-4 5-1.500 0 1.500-2.500 1.500-5 1.500z"/></svg>',
+  plus:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+var STAR='<svg class="star" style="left:{x};top:{y};width:{s}px;height:{s}px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 7.200 4.800 11.100 12 12-7.200.9-11.100 4.800-12 12-.9-7.200-4.800-11.100-12-12C7.200 11.100 11.100 7.200 12 0z"/></svg>';
+function star(x,y,s){return STAR.replace('{x}',x).replace('{y}',y).split('{s}').join(s)}
+
+function banner(){
+  return '<div class="banner" role="img" aria-label="'+esc(EVENT.title)+', 12 y 13 de diciembre">'+
+    '<div class="t"><span class="l1">La Historia <em>del</em> Rey</span><span class="l2">Prometido</span><span class="date">12 y 13 de Diciembre</span></div>'+
+    star('73%','30%',16)+star('27%','64%',30)+
+    '<svg class="swirl" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48c40-26 70 18 110-6s60-20 90-2 64 22 100-4 70-12 100 6"/><path d="M0 56c50-20 80 8 130-8s70-12 100 0 70 16 170-6"/></svg>'+
+  '</div>';
+}
+function dayLine(d){return '<div>'+ICON.cal+'<b style="font-weight:500">'+d.short+'</b><span>'+d.times.join(' y ')+'</span></div>'}
+
+function heroForm(){
+  $('#heroIn').innerHTML=banner()+
+    '<span class="pill">Inscripción</span><h1>'+esc(EVENT.title)+'</h1>'+
+    '<div class="when">'+EVENT.days.map(dayLine).join('')+'</div><p class="note">'+esc(EVENT.note)+'</p>';
+}
+function heroDone(r){
+  var d=EVENT.days.filter(function(x){return x.id===r.day})[0];
+  var cap=d.short.charAt(0).toUpperCase()+d.short.slice(1);
+  $('#heroIn').innerHTML=banner()+
+    '<span class="pill">Mi inscripción '+esc(r.code)+'</span><h1>'+esc(EVENT.title)+'</h1>'+
+    '<div class="when"><div>'+ICON.cal+'<span style="opacity:1">'+cap.replace(', ',' ')+' · '+esc(r.time)+'</span></div></div>';
+}
+
+/* ---------- Formulario ---------- */
+var S;
+function fresh(){return {day:null,time:null,open:EVENT.days[0].id,self:true,guests:[]}}
+
+function renderForm(){
+  S=fresh();
+  heroForm();
+  var camp=EVENT.campuses.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
+  var cc=EVENT.codes.map(function(c){return '<option value="'+c[1]+'">'+c[0]+' '+c[1]+'</option>'}).join('');
+  $('#main').innerHTML=
+  '<form id="f" novalidate style="display:contents">'+
+  '<section class="card" id="cDate"><h2>¿A qué fecha asistirá?</h2><p class="sub">Elija una.</p><div class="days" id="days"></div><div class="err" id="eSlot"></div></section>'+
+  '<section class="card"><h2>Sus datos</h2><p class="sub" style="margin-bottom:0">Con su nombre y correo se arma su inscripción y su entrada.</p>'+
+    '<div class="grid2"><div class="field" data-f="name"><label for="name">Nombre *</label><input id="name" type="text" autocomplete="name"><span class="err"></span></div>'+
+    '<div class="field" data-f="email"><label for="email">Correo *</label><input id="email" type="email" autocomplete="email" inputmode="email"><span class="err"></span></div></div>'+
+    '<div class="field" data-f="campus"><label for="campus">Su campus *</label><select id="campus"><option value="">Elija su campus...</option>'+camp+'</select><span class="err"></span></div>'+
+    '<div class="field"><label for="phone">Teléfono</label><div class="phone"><select id="cc" aria-label="Código de país">'+cc+'</select><input id="phone" type="tel" inputmode="tel" placeholder="7000 0000" autocomplete="tel-national"></div></div>'+
+    '<div class="field age" data-f="age"><label for="age">Edad *</label><input id="age" type="number" inputmode="numeric" min="0" max="120"><span class="err"></span></div>'+
+    '<div class="toggle"><div><b id="selfLbl">Yo también voy</b><small>Usted cuenta como una de las personas que van.</small></div><label class="sw"><input id="self" type="checkbox" checked aria-labelledby="selfLbl"><span></span></label></div>'+
+  '</section>'+
+  '<section class="card"><h2>Agregue a sus invitados aquí</h2><p class="sub" style="margin-bottom:0">Su familia o quien vaya con usted: hasta '+EVENT.max+' personas en total, contándole a usted.</p>'+
+    '<div id="guests"></div><button type="button" class="btn-soft" id="addG">'+ICON.plus+' Agregar a otra persona</button><p class="count" id="count"></p><div class="err" id="eGuests"></div></section>'+
+  '<section class="card"><h2>Costo</h2><div class="free" style="margin-top:12px"><div class="gift">'+ICON.gift+'</div><div><h3>Gratis</h3><p>Este evento no tiene costo. Solo complete sus datos y aparte su lugar.</p></div></div></section>'+
+  '<p class="formerr" id="eForm" role="alert"></p>'+
+  '<button class="cta" type="submit">Inscribirme</button></form>';
+
+  renderDays(); renderGuests();
+
+  $('#days').addEventListener('click',function(e){
+    var t=e.target.closest('[data-time]');
+    if(t){S.day=t.dataset.day;S.time=t.dataset.time;$('#eSlot').textContent='';renderDays();return}
+    var h=e.target.closest('.day-h');
+    if(h){S.open=(S.open===h.dataset.day)?null:h.dataset.day;renderDays()}
+  });
+  $('#self').addEventListener('change',function(e){S.self=e.target.checked;trimGuests();renderGuests()});
+  $('#addG').addEventListener('click',function(){if(S.guests.length<maxGuests()){S.guests.push({name:'',age:''});renderGuests();var ins=document.querySelectorAll('#guests input[type=text]');if(ins.length)ins[ins.length-1].focus()}});
+  $('#guests').addEventListener('input',function(e){var i=e.target.dataset.i;if(i===undefined)return;S.guests[i][e.target.dataset.k]=e.target.value});
+  $('#guests').addEventListener('click',function(e){var b=e.target.closest('.x');if(b){S.guests.splice(+b.dataset.i,1);renderGuests()}});
+  $('#f').addEventListener('submit',submit);
+}
+function maxGuests(){return EVENT.max-(S.self?1:0)}
+function trimGuests(){S.guests=S.guests.slice(0,maxGuests())}
+
+function renderDays(){
+  $('#days').innerHTML=EVENT.days.map(function(d){
+    var open=S.open===d.id, sel=(S.day===d.id)?S.time:null;
+    return '<div class="day'+(open?' open':'')+'"><button type="button" class="day-h" data-day="'+d.id+'" aria-expanded="'+open+'">'+ICON.cal+
+      '<span><b>'+d.label+'</b><small>'+(sel?'Elegido: '+sel:d.times.length+' horarios: toque para elegir')+'</small></span>'+ICON.chev+'</button>'+
+      (open?'<div class="times" role="radiogroup" aria-label="Horario del '+d.short+'">'+d.times.map(function(t){
+        var on=sel===t;
+        return '<button type="button" role="radio" aria-checked="'+on+'" class="time'+(on?' on':'')+'" data-day="'+d.id+'" data-time="'+t+'"><i></i>'+t+'</button>'}).join('')+'</div>':'')+
+    '</div>'}).join('');
+}
+function renderGuests(){
+  $('#guests').innerHTML=S.guests.map(function(g,i){
+    return '<div class="guest"><div class="field"><label for="gn'+i+'">Nombre</label><input id="gn'+i+'" type="text" data-i="'+i+'" data-k="name" value="'+esc(g.name)+'" autocomplete="off"></div>'+
+      '<div class="field"><label for="ga'+i+'">Edad</label><input id="ga'+i+'" type="number" inputmode="numeric" min="0" max="120" data-i="'+i+'" data-k="age" value="'+esc(g.age)+'"></div>'+
+      '<button type="button" class="x" data-i="'+i+'" aria-label="Quitar a la persona '+(i+1)+'">×</button></div>'}).join('');
+  var total=(S.self?1:0)+S.guests.length;
+  $('#count').textContent='Personas inscritas: '+total+' de '+EVENT.max;
+  $('#addG').disabled=S.guests.length>=maxGuests();
+}
+
+function setErr(f,msg){
+  var el=document.querySelector('[data-f="'+f+'"]');if(!el)return;
+  el.classList.toggle('has-err',!!msg);el.querySelector('.err').textContent=msg||'';
+}
+function submit(e){
+  e.preventDefault();
+  var name=$('#name').value.trim(),email=$('#email').value.trim(),campus=$('#campus').value,age=$('#age').value.trim();
+  var bad=false,first=null;
+  function flag(f,m,sel){setErr(f,m);if(m){bad=true;if(!first)first=sel}}
+  flag('name',name?'':'Escriba su nombre.','#name');
+  flag('email',/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)?'':'Escriba un correo válido.','#email');
+  flag('campus',campus?'':'Elija su campus.','#campus');
+  flag('age',(age!==''&&+age>=0&&+age<=120)?'':'Escriba su edad.','#age');
+  if(!S.day){$('#eSlot').textContent='Elija una fecha y un horario.';bad=true;if(!first)first='#cDate'}else $('#eSlot').textContent='';
+  var named=S.guests.filter(function(g){return g.name.trim()});
+  var gErr='';
+  if(S.guests.length!==named.length)gErr='Escriba el nombre de cada persona o quítela de la lista.';
+  else if(!S.self&&!named.length)gErr='Agregue al menos a una persona que asista.';
+  $('#eGuests').textContent=gErr;if(gErr){bad=true;if(!first)first='#addG'}
+  $('#eForm').textContent=bad?'Revise los campos marcados.':'';
+  if(bad){var t=$(first);if(t){t.scrollIntoView({block:'center',behavior:'smooth'});if(t.focus&&/INPUT|SELECT|BUTTON/.test(t.tagName))try{t.focus({preventScroll:true})}catch(_){}}return}
+
+  var rc=rnd(4)+'-'+rnd(4);
+  var people=[];
+  if(S.self)people.push({name:name,age:age,code:rnd(16)});
+  named.forEach(function(g){people.push({name:g.name.trim(),age:g.age,code:rnd(16)})});
+  var r={code:rc,day:S.day,time:S.time,name:name,email:email,campus:campus,phone:$('#phone').value.trim()?($('#cc').value+' '+$('#phone').value.trim()):'',people:people,at:Date.now()};
+  try{localStorage.setItem(KEY,JSON.stringify(r))}catch(_){}
+  renderDone(r);
+  window.scrollTo({top:0});
+}
+
+/* ---------- Confirmación ---------- */
+function qrSvg(text){
+  try{
+    var q=qrcode(0,'M');q.addData(text);q.make();
+    var n=q.getModuleCount(),m=2,d='';
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+    var s=n+m*2;
+    return '<svg viewBox="0 0 '+s+' '+s+'" shape-rendering="crispEdges" role="img" aria-label="Código QR de entrada"><rect width="'+s+'" height="'+s+'" fill="#fff"/><path d="'+d+'" fill="#5c0a0e"/></svg>';
+  }catch(_){return ''}
+}
+function renderDone(r){
+  heroDone(r);
+  var d=EVENT.days.filter(function(x){return x.id===r.day})[0];
+  var va=d.short+' · '+r.time;
+  var tickets=r.people.map(function(p){
+    var svg=qrSvg(ticketUrl(r,p));
+    return '<div class="ticket"><div class="qr">'+(svg||'<div class="qr-fallback">Código no disponible</div>')+'</div>'+
+      '<div class="nm">'+esc(p.name)+'</div><div class="fr">Entrada gratis</div><div class="va">Va a: '+va+'</div><code>'+p.code+'</code></div>'}).join('');
+  var list=r.people.map(function(p){return '<li><span>'+esc(p.name)+'</span><span>Entrada gratis</span></li>'}).join('');
+  $('#main').innerHTML=
+  '<section class="card"><div class="status"><span class="ok">Inscripción confirmada</span><span style="color:var(--muted);font-size:12.5px">Sin costo</span></div>'+
+    '<div class="tip"><div><b>Su entrada con código QR</b><small>Muéstrelo en la entrada. Tome una captura de pantalla para tenerlo a mano aunque cierre esta página.</small></div><button type="button" class="cta" id="copy">Copiar código</button></div>'+
+    '<p class="meta" id="copyMsg" aria-live="polite">Código de inscripción: <b>'+esc(r.code)+'</b> · '+esc(r.email)+'</p></section>'+
+  '<section class="card"><h2>Códigos de entrada</h2><p class="sub">Cada persona muestra su código el día del evento.</p><div class="tickets">'+tickets+'</div></section>'+
+  '<section class="card"><h2>Inscritos</h2><ul class="people">'+list+'</ul><p class="meta">Campus '+esc(r.campus)+(r.phone?' · '+esc(r.phone):'')+'</p></section>'+
+  '<button class="ghost" type="button" id="again">Hacer otra inscripción</button>';
+
+  $('#copy').addEventListener('click',function(){
+    var msg=$('#copyMsg');
+    function ok(){msg.innerHTML='Código <b>'+esc(r.code)+'</b> copiado.'}
+    function fail(){msg.innerHTML='No se pudo copiar. Su código es <b>'+esc(r.code)+'</b>.'}
+    try{navigator.clipboard.writeText(r.code).then(ok,fail)}catch(_){fail()}
+  });
+  var armed=false,b=$('#again');
+  b.addEventListener('click',function(){
+    if(!armed){armed=true;b.textContent='Toque de nuevo para borrar esta inscripción de este equipo';setTimeout(function(){armed=false;b.textContent='Hacer otra inscripción'},4000);return}
+    try{localStorage.removeItem(KEY)}catch(_){}
+    renderForm();window.scrollTo({top:0});
+  });
+}
+
+/* ---------- Puerta (solo equipo) ---------- */
+var staff=null,DB=null;
+var door={unsub:null,docs:[],ready:false,timer:null,dbAsked:false,hashDone:false};
+
+function isDoorHash(h){return h==='#puerta'||h.indexOf('#t-')===0}
+function showDoor(){
+  $('#heroIn').innerHTML='<span class="pill">Equipo de puerta</span><h1>Control de entrada</h1><p class="note">'+esc(EVENT.title)+'</p><p class="note"><a class="back" href="#">← Volver a la inscripción</a></p>';
+  if(staff===null){$('#main').innerHTML='<section class="card"><p class="sub" style="margin:0">Verificando acceso...</p></section>';return}
+  if(!staff){$('#main').innerHTML='<section class="card"><h2>Solo para el equipo</h2><p class="sub" style="margin:8px 0 0">Esta sección es para quienes reciben a las personas en la puerta. Si usted es parte del equipo, pida que le den acceso de editor a esta página.</p></section>';return}
+  $('#main').innerHTML=
+  '<section class="card"><h2>Verificar entrada</h2><p class="sub">Escanee el QR con la cámara del celular o con un lector. También puede pegar el código aquí.</p>'+
+    '<form id="sf" class="scanrow"><input id="scan" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Código o enlace de la entrada" aria-label="Código o enlace de la entrada"><button class="cta" type="submit">Verificar</button></form>'+
+    '<div id="res" aria-live="polite"></div></section>'+
+  '<section class="card"><div class="status"><h2>Ingresaron</h2><span class="live" id="live">Conectando...</span></div><div class="big" id="total">0</div><div id="bySlot"></div></section>'+
+  '<section class="card"><h2>Últimos ingresos</h2><ul class="people recent" id="recent"></ul></section>';
+  $('#sf').addEventListener('submit',function(e){e.preventDefault();var v=$('#scan').value.trim();if(v)handleScan(v)});
+  $('#recent').addEventListener('click',function(e){
+    var b=e.target.closest('.undo');if(!b||!DB)return;
+    if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmar';setTimeout(function(){if(b.isConnected){b.classList.remove('arm');b.textContent='Quitar'}},3500);return}
+    DB.doc('checkins/'+b.dataset.id).delete().catch(function(){});
+  });
+  drawDoor();
+  connectDoor();
+}
+function connectDoor(){
+  if(door.unsub){goHash();return}
+  if(door.dbAsked)return;
+  door.dbAsked=true;
+  cap('db').then(function(db){
+    door.dbAsked=false;
+    if(!db){var l=$('#live');if(l)l.textContent='Sin conexión con la lista';return}
+    DB=db;
+    clearTimeout(door.timer);
+    door.timer=setTimeout(function(){if(!door.ready){var l=$('#live');if(l){l.classList.remove('on');l.textContent='Sin respuesta todavía'}}},10000);
+    try{
+      door.unsub=db.collection('checkins').orderBy('at','desc').limit(1000).onSnapshot(function(snap){
+        door.docs=snap.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x});
+        if(!snap.metadata.fromCache){door.ready=true;clearTimeout(door.timer)}
+        drawDoor();
+      },function(){door.unsub=null;var l=$('#live');if(l){l.classList.remove('on');l.textContent='Conexión perdida'}});
+    }catch(_){var l=$('#live');if(l)l.textContent='Sin conexión con la lista'}
+    goHash();
+  });
+}
+function goHash(){
+  if(door.hashDone)return;
+  var h=location.hash||'';
+  if(h.indexOf('#t-')===0){door.hashDone=true;var i=$('#scan');if(i)i.value=h.slice(1);handleScan(h)}
+}
+function drawDoor(){
+  if(!$('#total'))return;
+  $('#total').textContent=door.docs.length;
+  var c=SLOTS.map(function(){return 0});
+  door.docs.forEach(function(d){if(typeof d.slot==='number'&&c[d.slot]!==undefined)c[d.slot]++});
+  $('#bySlot').innerHTML=SLOTS.map(function(s,i){return '<div class="srow"><span>'+esc(s.label)+'</span><b>'+c[i]+'</b></div>'}).join('');
+  $('#recent').innerHTML=door.docs.length?door.docs.slice(0,60).map(function(d){
+    return '<li><span><b>'+esc(d.name||'Sin nombre')+'</b><br><span class="mut">'+esc(SLOTS[d.slot]?SLOTS[d.slot].label:'')+'</span></span><span>'+esc(timeStr(d.at))+'<button type="button" class="undo" data-id="'+esc(d.id)+'">Quitar</button></span></li>'}).join(''):'<li><span>Aún no hay ingresos.</span></li>';
+  var l=$('#live');if(l){var on=door.ready;l.classList.toggle('on',on);l.textContent=on?'En vivo':'Conectando...'}
+}
+function resBox(kind,title,name,meta,extra){
+  $('#res').innerHTML='<div class="res '+kind+'"><div class="rt">'+esc(title)+'</div>'+(name?'<div class="rn">'+esc(name)+'</div>':'')+(meta?'<div class="rm">'+esc(meta)+'</div>':'')+(extra||'')+'</div>';
+}
+function handleScan(raw){
+  var t=parseTicket(raw);
+  if(!t){resBox('bad','Código no reconocido','','Revise que sea el QR de una entrada de este evento.');return}
+  if(!DB){resBox('bad','Sin conexión con la lista','','No se puede revisar si esta persona ya entró. Intente de nuevo en unos segundos.');return}
+  resBox('warn','Revisando...','','');
+  DB.doc('checkins/'+t.person).get().then(function(s){
+    var meta=SLOTS[t.slot].label+' · Inscripción '+t.reg;
+    if(s.exists){
+      var d=s.data()||{};
+      resBox('warn','Ya ingresó a las '+timeStr(d.at),t.name,meta);
+      return;
+    }
+    resBox('good','Entrada válida',t.name,meta,'<button type="button" class="cta" id="admit">Dar entrada</button>');
+    var b=$('#admit');
+    b.addEventListener('click',function(){
+      b.disabled=true;
+      DB.doc('checkins/'+t.person).set({name:t.name,slot:t.slot,reg:t.reg,at:Date.now()}).then(function(){
+        resBox('good','Entrada registrada',t.name,meta);
+        var i=$('#scan');if(i){i.value='';i.focus()}
+      }).catch(function(){b.disabled=false;resBox('bad','No se pudo guardar',t.name,'Intente de nuevo. Si sigue igual, revise que tenga acceso de editor.')});
+    });
+  }).catch(function(){resBox('bad','No se pudo revisar','','Intente de nuevo en unos segundos.')});
+}
+
+/* ---------- Rutas ---------- */
+function showApp(){
+  var saved=null;
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
+  if(saved&&saved.people&&saved.code&&EVENT.days.some(function(x){return x.id===saved.day}))renderDone(saved);else renderForm();
+}
+function route(){
+  var h=location.hash||'';
+  if(isDoorHash(h)){door.hashDone=false;showDoor();return}
+  if(door.unsub){door.unsub();door.unsub=null;door.docs=[];door.ready=false;clearTimeout(door.timer)}
+  showApp();window.scrollTo({top:0});
+}
+function foot(){$('#foot').innerHTML=staff?'<a href="#puerta">Equipo de puerta</a>':''}
+
+route();
+window.addEventListener('hashchange',route);
+cap('user').then(function(u){
+  if(!u)return false;
+  return u.canEdit();
+}).catch(function(){return false}).then(function(v){
+  staff=!!v;foot();
+  if(isDoorHash(location.hash||''))showDoor();
+});
+})();
+</script>
+
+</body></html>
