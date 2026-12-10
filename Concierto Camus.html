@@ -177,7 +177,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 (function(){
 var EVENT={
   title:'Concierto Camus Banda Filarmónica',
-  note:'Concierto del Instituto Nacional Albergamo. Entrada gratuita: inscríbase para apartar su lugar.',
+  note:'Concierto del Instituto Nacional Albert. Entrada gratuita: inscríbase para apartar su lugar.',
   max:5,
   days:[
     {id:'dom',label:'Domingo, 13 de diciembre',short:'domingo, 13 de diciembre',times:['4:00 p. m.','7:00 p. m.']}
@@ -217,7 +217,7 @@ function star(x,y,s){return STAR.replace('{x}',x).replace('{y}',y).split('{s}').
 
 function banner(){
   return '<div class="banner" role="img" aria-label="'+esc(EVENT.title)+', domingo 13 de diciembre">'+
-    '<div class="t"><span class="l1">Instituto Nacional Albergamo</span><span class="l2">Camus</span><span class="l3">Banda Filarmónica</span><span class="date">Domingo 13 de Diciembre</span></div>'+
+    '<div class="t"><span class="l1">Instituto Nacional Albert</span><span class="l2">Camus</span><span class="l3">Banda Filarmónica</span><span class="date">Domingo 13 de Diciembre</span></div>'+
     star('73%','30%',16)+star('27%','64%',30)+
     '<svg class="swirl" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48c40-26 70 18 110-6s60-20 90-2 64 22 100-4 70-12 100 6"/><path d="M0 56c50-20 80 8 130-8s70-12 100 0 70 16 170-6"/></svg>'+
   '</div>';
