@@ -1,14 +1,12 @@
-La Historia *del* ReyPrometido 12 y 13 de Diciembre
+** Concierto Camus Banda Filarmnica 12 de Diciembre
 
 Inscripción
 
-# La Historia del Rey Prometido
+# Camus Banda Filarmnica
 
 **sábado, 12 de diciembre** 4:00 p. m. y 7:00 p. m.
 
-**domingo, 13 de diciembre** 4:00 p. m. y 7:00 p. m.
-
-Evento para toda la iglesia. Se realizará en el campus Cuscatlán.
+Evento para toda la familia Camus. Se realizará en el Instituto.
 
 ## ¿A qué fecha asistirá?
 
@@ -42,6 +40,6 @@ Personas inscritas: 1 de 5
 
 ### Gratis
 
-Este evento no tiene costo. Solo complete sus datos y aparte su lugar.
+Este evento tiene costo de. Solo complete sus datos y aparte su lugar.
 
 [Equipo de puerta](#puerta)
