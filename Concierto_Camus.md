@@ -1,4 +1,4 @@
-Instituto Nacional Albert Camus Banda Filarmónica Domingo 13 de Diciembre
+Instituto Nacional AlbergamoCamus Banda Filarmónica Domingo 13 de Diciembre
 
 Inscripción
 
@@ -6,7 +6,7 @@ Inscripción
 
 **domingo, 13 de diciembre** 4:00 p. m. y 7:00 p. m.
 
-Concierto del Instituto Nacional Albert. Entrada: inscríbase para apartar su lugar.
+Concierto del Instituto Nacional Albergamo. Entrada gratuita: inscríbase para apartar su lugar.
 
 ## ¿A qué hora asistirá?
 
@@ -38,6 +38,6 @@ Personas inscritas: 1 de 5
 
 ### Gratis
 
-Este evento tiene un costo. Solo complete sus datos y aparte su lugar.
+Este evento no tiene costo. Solo complete sus datos y aparte su lugar.
 
 [Equipo de puerta](#puerta)
