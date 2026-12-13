@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 html{-webkit-text-size-adjust:100%}
 body{margin:0}
@@ -357,6 +358,7 @@ function submit(e){
   named.forEach(function(g){people.push({name:g.name.trim(),age:g.age,code:rnd(16)})});
   var r={code:rc,day:S.day,time:S.time,name:name,phone:$('#cc').value+' '+phoneRaw,people:people,at:Date.now()};
   try{localStorage.setItem(KEY,JSON.stringify(r))}catch(_){}
+  if(Store.remote()){r.people.forEach(function(p){Store.set(p.code,{name:p.name,tel:r.phone,age:p.age,slot:slotIdx(r.day,r.time),reg:r.code,at:r.at},'registros').catch(function(){})})}
   renderDone(r);
   window.scrollTo({top:0});
 }
@@ -454,31 +456,53 @@ function renderDone(r){
    PIN: clave que pide el panel de puerta. */
 var CONFIG={
   DB_URL:'',
-  PIN:'camus2026'
+  PIN_HASH:'df12f6825699e134bd843c24d896595f7cdae70379e54110f635dc11e93bd9c7'
 };
+function sha256(str){
+  var K=[],H=[],i,j,w=[],m=unescape(encodeURIComponent(str)),n=m.length,x=[],p=2,c;
+  function rr(v,a){return (v>>>a)|(v<<(32-a))}
+  var isP=function(q){for(var t=2;t*t<=q;t++)if(q%t===0)return false;return true};
+  for(i=0,p=2;i<64;p++)if(isP(p)){K[i]=(Math.pow(p,1/3)*4294967296)|0;if(i<8)H[i]=(Math.pow(p,1/2)*4294967296)|0;i++}
+  for(i=0;i<n;i++)x[i>>2]|=m.charCodeAt(i)<<(24-(i%4)*8);
+  x[n>>2]|=0x80<<(24-(n%4)*8);x[(((n+8)>>6)<<4)+15]=n*8;
+  for(j=0;j<x.length;j+=16){
+    var a=H.slice(0);
+    for(i=0;i<64;i++){
+      if(i<16)w[i]=x[j+i]|0;else{var s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+      var e=a[4],t1=(a[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&a[5])^(~e&a[6]))+K[i]+w[i])|0,t2=((rr(a[0],2)^rr(a[0],13)^rr(a[0],22))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;
+      a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]];
+    }
+    for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;
+  }
+  var out='';for(i=0;i<8;i++)out+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return out;
+}
 var DB=null,pinPassed=false;
-var door={unsub:null,docs:[],ready:false,hashDone:false,tick:function(){}};
+var door={unsub:null,docs:[],regs:[],ready:false,hashDone:false,tick:function(){}};
 var LS_KEY='camus-ingresos';
-function lsRead(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'{}')||{}}catch(_){return {}}}
-function lsWrite(o){try{localStorage.setItem(LS_KEY,JSON.stringify(o))}catch(_){}}
+function lsRead(col){try{return JSON.parse(localStorage.getItem(LS_KEY+':'+col)||'{}')||{}}catch(_){return {}}}
+function lsWrite(col,o){try{localStorage.setItem(LS_KEY+':'+col,JSON.stringify(o))}catch(_){}}
 function chk(r){if(!r.ok)throw new Error('http '+r.status);return r}
 var Store={
   remote:function(){return !!CONFIG.DB_URL},
-  url:function(id){return CONFIG.DB_URL.replace(/\/+$/,'')+'/checkins'+(id?'/'+id:'')+'.json'},
-  get:function(id){
-    if(!Store.remote())return Promise.resolve(lsRead()[id]||null);
-    return fetch(Store.url(id),{cache:'no-store'}).then(chk).then(function(r){return r.json()});
+  url:function(id,col){return CONFIG.DB_URL.replace(/\/+$/,'')+'/'+(col||'checkins')+(id?'/'+id:'')+'.json'},
+  get:function(id,col){
+    col=col||'checkins';
+    if(!Store.remote())return Promise.resolve(lsRead(col)[id]||null);
+    return fetch(Store.url(id,col),{cache:'no-store'}).then(chk).then(function(r){return r.json()});
   },
-  set:function(id,d){
-    if(!Store.remote()){var o=lsRead();o[id]=d;lsWrite(o);return Promise.resolve()}
-    return fetch(Store.url(id),{method:'PUT',body:JSON.stringify(d)}).then(chk);
+  set:function(id,d,col){
+    col=col||'checkins';
+    if(!Store.remote()){var o=lsRead(col);o[id]=d;lsWrite(col,o);return Promise.resolve()}
+    return fetch(Store.url(id,col),{method:'PUT',body:JSON.stringify(d)}).then(chk);
   },
-  del:function(id){
-    if(!Store.remote()){var o=lsRead();delete o[id];lsWrite(o);return Promise.resolve()}
-    return fetch(Store.url(id),{method:'DELETE'}).then(chk);
+  del:function(id,col){
+    col=col||'checkins';
+    if(!Store.remote()){var o=lsRead(col);delete o[id];lsWrite(col,o);return Promise.resolve()}
+    return fetch(Store.url(id,col),{method:'DELETE'}).then(chk);
   },
-  list:function(){
-    var p=Store.remote()?fetch(Store.url(''),{cache:'no-store'}).then(chk).then(function(r){return r.json()}):Promise.resolve(lsRead());
+  list:function(col){
+    col=col||'checkins';
+    var p=Store.remote()?fetch(Store.url('',col),{cache:'no-store'}).then(chk).then(function(r){return r.json()}):Promise.resolve(lsRead(col));
     return p.then(function(o){
       o=o||{};
       return Object.keys(o).map(function(k){var x=o[k]||{};x.id=k;return x}).sort(function(a,b){return (b.at||0)-(a.at||0)});
@@ -501,7 +525,7 @@ function showDoor(){
   $('#heroIn').innerHTML='<span class="pill">Equipo de puerta</span><h1>Control de entrada</h1><p class="note">'+esc(EVENT.title)+'</p><p class="note"><a class="back" href="#">← Volver a la inscripción</a></p>';
   if(!pinPassed){
     $('#main').innerHTML='<section class="card"><h2>Solo para el equipo</h2><p class="sub">Escriba la clave del equipo de puerta.</p><form id="pf" class="scanrow"><input id="pin" type="password" autocomplete="off" aria-label="Clave del equipo"><button class="cta" type="submit">Entrar</button></form><p class="err" id="pinErr" style="margin-top:8px"></p></section>';
-    $('#pf').addEventListener('submit',function(e){e.preventDefault();if($('#pin').value===CONFIG.PIN){pinPassed=true;showDoor()}else{$('#pinErr').textContent='Clave incorrecta.';$('#pin').select()}});
+    $('#pf').addEventListener('submit',function(e){e.preventDefault();if(sha256($('#pin').value)===CONFIG.PIN_HASH){pinPassed=true;showDoor()}else{$('#pinErr').textContent='Clave incorrecta.';$('#pin').select()}});
     return;
   }
   $('#main').innerHTML=
@@ -512,9 +536,10 @@ function showDoor(){
     '<label class="auto" for="auto"><input id="auto" type="checkbox" checked> Dar entrada al escanear, sin confirmar</label></div>'+
     '<div class="camwrap" id="camwrap" hidden><video id="vid" playsinline muted></video><div class="frame"></div><button type="button" class="chip" id="camstop">Cerrar cámara</button></div>'+
     '<div id="res" aria-live="polite"></div></section>'+
-  '<section class="card"><div class="status"><h2>Ingresaron</h2><span class="live" id="live">Conectando...</span></div><div class="big" id="total">0</div><div id="bySlot"></div></section>'+
+  '<section class="card"><div class="status"><h2>Ingresaron</h2><span class="live" id="live">Conectando...</span></div><div class="big" id="total">0</div><p class="sub" id="faltan" style="margin:0 0 8px"></p><div id="bySlot"></div><div style="margin-top:12px"><button type="button" class="chip" id="xl">Descargar Excel</button> <span class="mut" id="xlMsg"></span></div></section>'+
   '<section class="card"><h2>Últimos ingresos</h2><ul class="people recent" id="recent"></ul></section>';
   $('#sf').addEventListener('submit',function(e){e.preventDefault();var v=$('#scan').value.trim();if(v)handleScan(v)});
+  $('#xl').addEventListener('click',exportXlsx);
   $('#cam').addEventListener('click',startCam);
   $('#camstop').addEventListener('click',stopCam);
   $('#photo').addEventListener('click',function(){$('#camfile').click()});
@@ -541,9 +566,9 @@ function connectDoor(){
   DB=makeDB();
   var stop=false,iv=null;
   function tick(){
-    Store.list().then(function(arr){
+    Promise.all([Store.list('checkins'),Store.remote()?Store.list('registros'):Promise.resolve([])]).then(function(a){
       if(stop)return;
-      door.docs=arr;door.ready=true;drawDoor();
+      door.docs=a[0];door.regs=a[1];door.ready=true;drawDoor();
     }).catch(function(){
       if(stop)return;
       door.ready=false;var l=$('#live');if(l){l.classList.remove('on');l.textContent='Sin conexión'}
@@ -562,6 +587,7 @@ function goHash(){
 function drawDoor(){
   if(!$('#total'))return;
   $('#total').textContent=door.docs.length;
+  var fe=$('#faltan');if(fe)fe.textContent=door.regs.length?('De '+door.regs.length+' inscritos, faltan por entrar '+Math.max(0,door.regs.length-door.docs.filter(function(d){return door.regs.some(function(r){return r.id===d.id})}).length)):'';
   var c=SLOTS.map(function(){return 0});
   door.docs.forEach(function(d){if(typeof d.slot==='number'&&c[d.slot]!==undefined)c[d.slot]++});
   $('#bySlot').innerHTML=SLOTS.map(function(s,i){return '<div class="srow"><span>'+esc(s.label)+'</span><b>'+c[i]+'</b></div>'}).join('');
@@ -602,6 +628,32 @@ function handleScan(raw){
     var b=$('#admit');
     b.addEventListener('click',function(){b.disabled=true;admit().catch(fail)});
   }).catch(function(){resBox('bad','No se pudo revisar','','Intente de nuevo en unos segundos.')});
+}
+function fullTime(ms){try{return new Date(ms).toLocaleString('es-SV',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}catch(_){return ''}}
+function exportXlsx(){
+  var msg=$('#xlMsg');function say(t){if(msg)msg.textContent=t}
+  say('Preparando...');
+  Promise.all([Store.list('registros'),Store.list('checkins')]).then(function(a){
+    var regs=a[0],ins=a[1],byId={},seen={},rows=[];
+    ins.forEach(function(c){byId[c.id]=c});
+    function row(r,c){return {'Nombre':r.name||'','Teléfono':r.tel||'','Edad':r.age===''||r.age==null?'':Number(r.age),'Horario':SLOTS[r.slot]?SLOTS[r.slot].label:'','Inscripción':r.reg||'','Código de entrada':r.id,'Ingresó':c?'Sí':'No','Hora de ingreso':c?fullTime(c.at):''}}
+    regs.sort(function(x,y){return String(x.name).localeCompare(String(y.name))}).forEach(function(r){seen[r.id]=1;rows.push(row(r,byId[r.id]))});
+    ins.slice().reverse().forEach(function(c){if(!seen[c.id])rows.push(row(c,c))});
+    if(!rows.length){say('Todavía no hay datos.');return}
+    var blob,name;
+    if(window.XLSX){
+      var ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:32},{wch:16},{wch:6},{wch:34},{wch:12},{wch:18},{wch:8},{wch:18}];
+      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Ingresos');
+      blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});name='Ingresos Concierto Camus.xlsx';
+    }else{
+      var cols=Object.keys(rows[0]);
+      var csv='\ufeff'+[cols].concat(rows.map(function(r){return cols.map(function(k){return r[k]})})).map(function(l){return l.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+      blob=new Blob([csv],{type:'text/csv;charset=utf-8'});name='Ingresos Concierto Camus.csv';
+    }
+    var u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download=name;document.body.appendChild(el);el.click();el.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},4000);
+    say(rows.length+' filas descargadas.');
+  }).catch(function(){say('No se pudo preparar el archivo. Revise la conexión.')});
 }
 var cam={stream:null,raf:0,lastText:'',lastAt:0};
 function stopCam(){
@@ -678,6 +730,8 @@ function foot(){$('#foot').innerHTML='<a href="#puerta">Equipo de puerta</a>'}
 route();
 window.addEventListener('hashchange',route);
 foot();
+document.addEventListener('contextmenu',function(e){var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.preventDefault()});
+document.addEventListener('keydown',function(e){var k=String(e.key||'').toLowerCase();if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&'ijc'.indexOf(k)>-1&&k.length===1)||(e.ctrlKey&&k==='u')||(e.metaKey&&e.altKey&&'iuj'.indexOf(k)>-1&&k.length===1))e.preventDefault()});
 })();
 </script>
 </body>
