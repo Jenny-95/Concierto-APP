@@ -284,6 +284,7 @@ function renderForm(){
   '<section class="card" id="cDate"><h2>¿A qué hora asistirá?</h2><p class="sub">Elija un horario.</p><div class="days" id="days"></div><div class="err" id="eSlot"></div></section>'+
   '<section class="card"><h2>Sus datos</h2><p class="sub" style="margin-bottom:0">Con estos datos se arma su inscripción y su entrada con código QR.</p>'+
     '<div class="field" data-f="name"><label for="name">Nombre *</label><input id="name" type="text" autocomplete="name"><span class="err"></span></div>'+
+    (mailOn()?'<div class="field" data-f="email"><label for="email">Correo (aquí le llega su entrada) *</label><input id="email" type="email" autocomplete="email" inputmode="email"><span class="err"></span></div>':'')+
     '<div class="field" data-f="phone"><label for="phone">Teléfono *</label><div class="phone"><select id="cc" aria-label="Código de país">'+cc+'</select><input id="phone" type="tel" inputmode="tel" placeholder="7000 0000" autocomplete="tel-national"></div><span class="err"></span></div>'+
     '<div class="field age" data-f="age"><label for="age">Edad *</label><input id="age" type="number" inputmode="numeric" min="0" max="120"><span class="err"></span></div>'+
     '<div class="toggle"><div><b id="selfLbl">Yo también voy</b><small>Usted cuenta como una de las personas que van.</small></div><label class="sw"><input id="self" type="checkbox" checked aria-labelledby="selfLbl"><span></span></label></div>'+
@@ -337,10 +338,11 @@ function setErr(f,msg){
 }
 function submit(e){
   e.preventDefault();
-  var name=$('#name').value.trim(),phoneRaw=$('#phone').value.trim(),age=$('#age').value.trim();
+  var name=$('#name').value.trim(),email=mailOn()?$('#email').value.trim():'',phoneRaw=$('#phone').value.trim(),age=$('#age').value.trim();
   var bad=false,first=null;
   function flag(f,m,sel){setErr(f,m);if(m){bad=true;if(!first)first=sel}}
   flag('name',name?'':'Escriba su nombre.','#name');
+  if(mailOn())flag('email',/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)?'':'Escriba un correo válido.','#email');
   flag('phone',phoneRaw.replace(/\D/g,'').length>=7?'':'Escriba su número de teléfono.','#phone');
   flag('age',(age!==''&&+age>=0&&+age<=120)?'':'Escriba su edad.','#age');
   if(!S.day){$('#eSlot').textContent='Elija una fecha y un horario.';bad=true;if(!first)first='#cDate'}else $('#eSlot').textContent='';
@@ -356,11 +358,16 @@ function submit(e){
   var people=[];
   if(S.self)people.push({name:name,age:age,code:rnd(16)});
   named.forEach(function(g){people.push({name:g.name.trim(),age:g.age,code:rnd(16)})});
-  var r={code:rc,day:S.day,time:S.time,name:name,phone:$('#cc').value+' '+phoneRaw,people:people,at:Date.now()};
+  var r={code:rc,day:S.day,time:S.time,name:name,email:email,phone:$('#cc').value+' '+phoneRaw,people:people,at:Date.now()};
   try{localStorage.setItem(KEY,JSON.stringify(r))}catch(_){}
-  if(Store.remote()){r.people.forEach(function(p){Store.set(p.code,{name:p.name,tel:r.phone,age:p.age,slot:slotIdx(r.day,r.time),reg:r.code,at:r.at},'registros').catch(function(){})})}
+  if(Store.remote()){r.people.forEach(function(p){Store.set(p.code,{name:p.name,tel:r.phone,email:r.email||'',age:p.age,slot:slotIdx(r.day,r.time),reg:r.code,at:r.at},'registros').catch(function(){})})}
   renderDone(r);
   window.scrollTo({top:0});
+  if(mailOn()&&r.email){
+    var cm=$('#copyMsg');if(cm)cm.innerHTML='Enviando su entrada a <b>'+esc(r.email)+'</b>...';
+    sendMail(r).then(function(){var m=$('#copyMsg');if(m)m.innerHTML='Le enviamos su entrada a <b>'+esc(r.email)+'</b>. Revise también la carpeta de spam.'})
+      .catch(function(){var m=$('#copyMsg');if(m)m.textContent='No se pudo enviar el correo. Descargue su entrada en PDF.'});
+  }
 }
 
 /* ---------- Confirmación ---------- */
@@ -456,8 +463,24 @@ function renderDone(r){
    PIN: clave que pide el panel de puerta. */
 var CONFIG={
   DB_URL:'https://concierto-camus-default-rtdb.firebaseio.com',
-  PIN_HASH:'df12f6825699e134bd843c24d896595f7cdae70379e54110f635dc11e93bd9c7'
+  PIN_HASH:'df12f6825699e134bd843c24d896595f7cdae70379e54110f635dc11e93bd9c7',
+  /* Envío de la entrada por correo (EmailJS). Mientras falte alguno de estos tres, no se pide correo. */
+  EMAIL:{PUBLIC_KEY:'',SERVICE_ID:'',TEMPLATE_ID:''}
 };
+function mailOn(){var e=CONFIG.EMAIL;return !!(e.PUBLIC_KEY&&e.SERVICE_ID&&e.TEMPLATE_ID)}
+function qrImgUrl(text){return 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&color=5c0a0e&data='+encodeURIComponent(text)}
+function sendMail(r){
+  var d=EVENT.days.filter(function(x){return x.id===r.day})[0];
+  var horario=d.short+' - '+r.time;
+  var tickets=r.people.map(function(p){
+    return '<div style="margin:18px 0;padding:14px;border:1px solid #ddd3c8;border-radius:12px;text-align:center"><img src="'+qrImgUrl(ticketText(r,p))+'" width="220" height="220" alt="Codigo QR de entrada" style="display:block;margin:0 auto 8px"><div style="font-size:16px;font-weight:bold">'+esc(p.name)+'</div><div style="font-size:13px;color:#555">'+esc(horario)+'</div><div style="font-size:12px;color:#777;font-family:monospace">'+p.code+'</div></div>';
+  }).join('');
+  var e=CONFIG.EMAIL;
+  return fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    service_id:e.SERVICE_ID,template_id:e.TEMPLATE_ID,user_id:e.PUBLIC_KEY,
+    template_params:{to_email:r.email,to_name:r.name,evento:EVENT.title,horario:horario,codigo:r.code,tickets_html:tickets}
+  })}).then(function(res){if(!res.ok)throw new Error('mail '+res.status)});
+}
 function sha256(str){
   var K=[],H=[],i,j,w=[],m=unescape(encodeURIComponent(str)),n=m.length,x=[],p=2,c;
   function rr(v,a){return (v>>>a)|(v<<(32-a))}
@@ -636,13 +659,13 @@ function exportXlsx(){
   Promise.all([Store.list('registros'),Store.list('checkins')]).then(function(a){
     var regs=a[0],ins=a[1],byId={},seen={},rows=[];
     ins.forEach(function(c){byId[c.id]=c});
-    function row(r,c){return {'Nombre':r.name||'','Teléfono':r.tel||'','Edad':r.age===''||r.age==null?'':Number(r.age),'Horario':SLOTS[r.slot]?SLOTS[r.slot].label:'','Inscripción':r.reg||'','Código de entrada':r.id,'Ingresó':c?'Sí':'No','Hora de ingreso':c?fullTime(c.at):''}}
+    function row(r,c){return {'Nombre':r.name||'','Teléfono':r.tel||'','Correo':r.email||'','Edad':r.age===''||r.age==null?'':Number(r.age),'Horario':SLOTS[r.slot]?SLOTS[r.slot].label:'','Inscripción':r.reg||'','Código de entrada':r.id,'Ingresó':c?'Sí':'No','Hora de ingreso':c?fullTime(c.at):''}}
     regs.sort(function(x,y){return String(x.name).localeCompare(String(y.name))}).forEach(function(r){seen[r.id]=1;rows.push(row(r,byId[r.id]))});
     ins.slice().reverse().forEach(function(c){if(!seen[c.id])rows.push(row(c,c))});
     if(!rows.length){say('Todavía no hay datos.');return}
     var blob,name;
     if(window.XLSX){
-      var ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:32},{wch:16},{wch:6},{wch:34},{wch:12},{wch:18},{wch:8},{wch:18}];
+      var ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:32},{wch:16},{wch:28},{wch:6},{wch:34},{wch:12},{wch:18},{wch:8},{wch:18}];
       var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Ingresos');
       blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});name='Ingresos Concierto Camus.xlsx';
     }else{
