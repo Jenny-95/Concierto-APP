@@ -165,6 +165,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .res .rt{font-weight:600;font-size:13px}
 .res .rn{font-family:var(--f-display);font-size:26px;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere}
 .res .rm{font-size:12.5px;color:var(--muted);white-space:pre-line}
+.camwrap{margin-top:12px;border-radius:14px;overflow:hidden;background:#000;position:relative}
+.camwrap video{display:block;width:100%;max-height:60vh;object-fit:cover}
+.camwrap .frame{position:absolute;inset:18% 18%;border:3px solid rgba(255,255,255,.85);border-radius:16px;pointer-events:none}
+.camwrap button{position:absolute;right:10px;top:10px}
 .scanopts{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px}
 .auto{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:400}
 .auto input{width:18px;height:18px;accent-color:var(--wine)}
@@ -493,6 +497,7 @@ function makeDB(){
 }
 function isDoorHash(h){return h==='#puerta'||h.indexOf('#t-')===0}
 function showDoor(){
+  stopCam();
   $('#heroIn').innerHTML='<span class="pill">Equipo de puerta</span><h1>Control de entrada</h1><p class="note">'+esc(EVENT.title)+'</p><p class="note"><a class="back" href="#">← Volver a la inscripción</a></p>';
   if(!pinPassed){
     $('#main').innerHTML='<section class="card"><h2>Solo para el equipo</h2><p class="sub">Escriba la clave del equipo de puerta.</p><form id="pf" class="scanrow"><input id="pin" type="password" autocomplete="off" aria-label="Clave del equipo"><button class="cta" type="submit">Entrar</button></form><p class="err" id="pinErr" style="margin-top:8px"></p></section>';
@@ -501,15 +506,18 @@ function showDoor(){
   }
   $('#main').innerHTML=
   (Store.remote()?'':'<section class="card" style="background:#fff6e5;border-color:#ecc983"><p class="sub" style="margin:0"><b>Modo de prueba.</b> Los ingresos se guardan solo en este aparato. Para verlos en todos los celulares hay que conectar la base de datos.</p></section>')+
-  '<section class="card"><h2>Verificar entrada</h2><p class="sub">Toque "Escanear con la cámara" y tome una foto del QR. También sirve un lector de QR o pegar el texto del código.</p>'+
+  '<section class="card"><h2>Verificar entrada</h2><p class="sub">Toque "Escanear con la cámara" y apunte al QR: se lee solo. Si la cámara no abre, use "Subir foto del QR" o pegue el texto del código.</p>'+
     '<form id="sf" class="scanrow"><input id="scan" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Texto del QR de la entrada" aria-label="Texto del QR de la entrada"><button class="cta" type="submit">Verificar</button></form>'+
-    '<div class="scanopts"><button type="button" class="chip" id="cam">Escanear con la cámara</button><input id="camfile" type="file" accept="image/*" capture="environment" hidden>'+
+    '<div class="scanopts"><button type="button" class="chip" id="cam">Escanear con la cámara</button><button type="button" class="chip" id="photo">Subir foto del QR</button><input id="camfile" type="file" accept="image/*" hidden>'+
     '<label class="auto" for="auto"><input id="auto" type="checkbox" checked> Dar entrada al escanear, sin confirmar</label></div>'+
+    '<div class="camwrap" id="camwrap" hidden><video id="vid" playsinline muted></video><div class="frame"></div><button type="button" class="chip" id="camstop">Cerrar cámara</button></div>'+
     '<div id="res" aria-live="polite"></div></section>'+
   '<section class="card"><div class="status"><h2>Ingresaron</h2><span class="live" id="live">Conectando...</span></div><div class="big" id="total">0</div><div id="bySlot"></div></section>'+
   '<section class="card"><h2>Últimos ingresos</h2><ul class="people recent" id="recent"></ul></section>';
   $('#sf').addEventListener('submit',function(e){e.preventDefault();var v=$('#scan').value.trim();if(v)handleScan(v)});
-  $('#cam').addEventListener('click',function(){$('#camfile').click()});
+  $('#cam').addEventListener('click',startCam);
+  $('#camstop').addEventListener('click',stopCam);
+  $('#photo').addEventListener('click',function(){$('#camfile').click()});
   $('#camfile').addEventListener('change',function(e){
     var f=e.target.files&&e.target.files[0];e.target.value='';
     if(!f)return;
@@ -595,6 +603,45 @@ function handleScan(raw){
     b.addEventListener('click',function(){b.disabled=true;admit().catch(fail)});
   }).catch(function(){resBox('bad','No se pudo revisar','','Intente de nuevo en unos segundos.')});
 }
+var cam={stream:null,raf:0,lastText:'',lastAt:0};
+function stopCam(){
+  cam.stream&&cam.stream.getTracks().forEach(function(t){t.stop()});
+  cam.stream=null;cancelAnimationFrame(cam.raf);
+  var w=$('#camwrap');if(w)w.hidden=true;
+  var v=$('#vid');if(v)v.srcObject=null;
+}
+function startCam(){
+  if(cam.stream)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){resBox('bad','La cámara no está disponible','','Use "Subir foto del QR" o pegue el texto del código.');return}
+  if(!window.jsQR){resBox('bad','El lector no se cargó','','Recargue la página con internet.');return}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false}).then(function(st){
+    cam.stream=st;
+    var v=$('#vid');v.srcObject=st;v.setAttribute('playsinline','');v.muted=true;
+    var pl=v.play();if(pl&&pl.catch)pl.catch(function(){});
+    $('#camwrap').hidden=false;
+    resBox('warn','Apunte la cámara al QR','','');
+    var cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),last=0;
+    function loop(t){
+      if(!cam.stream)return;
+      cam.raf=requestAnimationFrame(loop);
+      if(t-last<150||v.readyState<2||!v.videoWidth)return;
+      last=t;
+      var k=Math.min(1,900/Math.max(v.videoWidth,v.videoHeight));
+      cv.width=Math.round(v.videoWidth*k);cv.height=Math.round(v.videoHeight*k);
+      cx.drawImage(v,0,0,cv.width,cv.height);
+      var out=null;
+      try{out=window.jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:'attemptBoth'})}catch(_){}
+      if(!out||!out.data)return;
+      var now=Date.now();
+      if(out.data===cam.lastText&&now-cam.lastAt<4000)return;
+      if(!parseTicket(out.data)){if(now-cam.lastAt>1500){cam.lastAt=now;cam.lastText=out.data;resBox('bad','Código no reconocido','','Revise que sea el QR de una entrada de este evento.')}return}
+      cam.lastText=out.data;cam.lastAt=now;
+      var i=$('#scan');if(i)i.value=out.data;
+      handleScan(out.data);
+    }
+    cam.raf=requestAnimationFrame(loop);
+  }).catch(function(){resBox('bad','No se pudo abrir la cámara','','Permita el acceso a la cámara en el navegador, o use "Subir foto del QR".')});
+}
 function decodeQrFile(file){
   return new Promise(function(res){
     if(!window.jsQR){res({err:'lib'});return}
@@ -622,6 +669,7 @@ function showApp(){
 function route(){
   var h=location.hash||'';
   if(isDoorHash(h)){door.hashDone=false;showDoor();return}
+  stopCam();
   if(door.unsub){door.unsub();door.unsub=null;door.docs=[];door.ready=false}
   showApp();window.scrollTo({top:0});
 }
