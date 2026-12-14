@@ -205,7 +205,7 @@ var EVENT={
   ],
   codes:[['sv','+503'],['gt','+502'],['hn','+504'],['mx','+52'],['us','+1']]
 };
-var KEY='Concierto-inscripcion Inscríbase para apartar su lugar.';
+var KEY='Concierto-inscripcion';
 var $=function(s,r){return (r||document).querySelector(s)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rnd(n){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='';var b=new Uint8Array(n);(window.crypto||{getRandomValues:function(x){for(var i=0;i<x.length;i++)x[i]=Math.random()*256}}).getRandomValues(b);for(var i=0;i<n;i++)o+=a[b[i]%a.length];return o}
@@ -222,7 +222,7 @@ function ticketText(r,p){
   var parts=['CONCIERTO CAMUS','Nombre: '+String(p.name).replace(/\|/g,' ').trim()];
   if(r.phone)parts.push('Tel: '+r.phone);
   if(p.age!==undefined&&String(p.age).trim()!=='')parts.push('Edad: '+String(p.age).trim());
-  parts.push('Horario: '+d.short+' - '+r.time,'Entrada: '+p.code,'Inscripcion: '+r.code);
+  parts.push('Horario: '+d.short+' - '+r.time,'Entrada: '+p.code,'Inscríbase para apartar su lugar: '+r.code);
   return parts.join(' | ');
 }
 function parseTicket(str){
@@ -235,7 +235,7 @@ function parseTicket(str){
     if(ht.indexOf(dd.short)>-1&&ht.indexOf(SLOTS[i].time)>-1)slot=i;
   }
   if(slot<0)return null;
-  return {person:e[1],slot:slot,reg:g?g[1]:'',name:n[1].trim(),tel:tl?tl[1].trim():'',age:ag?ag[1]:''};
+  return {person:e[1],slot:slot,reg:g?g[1]:'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',name:n[1].trim(),tel:tl?tl[1].trim():'',age:ag?ag[1]:''};
 }
 function timeStr(ms){try{return new Date(ms).toLocaleTimeString('es-SV',{hour:'numeric',minute:'2-digit',hour12:true})}catch(_){return ''}}
 
