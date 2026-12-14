@@ -199,14 +199,13 @@ a.cta{display:inline-block;text-align:center;text-decoration:none}
 (function(){
 var EVENT={
   title:'Concierto Camus Banda Filarmónica',
-  note:'Inscríbase para apartar su lugar.',
   max:5,
   days:[
     {id:'dom',label:'Domingo, 13 de diciembre',short:'domingo, 13 de diciembre',times:['4:00 p. m.']}
   ],
   codes:[['sv','+503'],['gt','+502'],['hn','+504'],['mx','+52'],['us','+1']]
 };
-var KEY='Concierto-inscripcion';
+var KEY='Concierto-inscripcion Inscríbase para apartar su lugar.';
 var $=function(s,r){return (r||document).querySelector(s)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rnd(n){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='';var b=new Uint8Array(n);(window.crypto||{getRandomValues:function(x){for(var i=0;i<x.length;i++)x[i]=Math.random()*256}}).getRandomValues(b);for(var i=0;i<n;i++)o+=a[b[i]%a.length];return o}
@@ -281,17 +280,17 @@ function renderForm(){
   var cc=EVENT.codes.map(function(c){return '<option value="'+c[1]+'">'+c[0]+' '+c[1]+'</option>'}).join('');
   $('#main').innerHTML=
   '<form id="f" novalidate style="display:contents">'+
-  '<section class="card" id="cDate"><h2>hora que asistirá</h2><p class="sub">Elija el horario.</p><div class="days" id="days"></div><div class="err" id="eSlot"></div></section>'+
-  '<section class="card"><h2>Sus datos</h2><p class="sub" style="margin-bottom:0">Con estos datos se arma su inscripción y su entrada con código QR.</p>'+
+  '<section class="card" id="cDate"><h2>dia y hora del evento</h2><p class="sub"></p><div class="days" id="days"></div><div class="err" id="eSlot"></div></section>'+
+  '<section class="card"><h2>Sus datos</h2><p class="sub" style="margin-bottom:0">Con estos datos se genera su inscripción y su entrada con código QR.</p>'+
     '<div class="field" data-f="name"><label for="name">Nombre *</label><input id="name" type="text" autocomplete="name"><span class="err"></span></div>'+
-    (mailOn()?'<div class="field" data-f="email"><label for="email">Correo (aquí le llega su entrada) *</label><input id="email" type="email" autocomplete="email" inputmode="email"><span class="err"></span></div>':'')+
+    (mailOn()?'<div class="field" data-f="email"><label for="email">Correo*</label><input id="email" type="email" autocomplete="email" inputmode="email"><span class="err"></span></div>':'')+
     '<div class="field" data-f="phone"><label for="phone">Teléfono *</label><div class="phone"><select id="cc" aria-label="Código de país">'+cc+'</select><input id="phone" type="tel" inputmode="tel" placeholder="7000 0000" autocomplete="tel-national"></div><span class="err"></span></div>'+
     '<div class="field age" data-f="age"><label for="age">Edad *</label><input id="age" type="number" inputmode="numeric" min="0" max="120"><span class="err"></span></div>'+
-    '<div class="toggle"><div><b id="selfLbl">Yo también voy</b><small>Usted cuenta como una de las personas que van.</small></div><label class="sw"><input id="self" type="checkbox" checked aria-labelledby="selfLbl"><span></span></label></div>'+
+    '<div class="toggle"><div><b id="selfLbl">Yo también voy</b><small>Usted cuenta como una de las personas que asistera.</small></div><label class="sw"><input id="self" type="checkbox" checked aria-labelledby="selfLbl"><span></span></label></div>'+
   '</section>'+
   '<section class="card"><h2>Agregue a sus invitados aquí</h2><p class="sub" style="margin-bottom:0">Su familia o quien vaya con usted: hasta '+EVENT.max+' personas en total, contándole a usted.</p>'+
     '<div id="guests"></div><button type="button" class="btn-soft" id="addG">'+ICON.plus+' Agregar a otra persona</button><p class="count" id="count"></p><div class="err" id="eGuests"></div></section>'+
-  '<section class="card"><h2>Costo</h2><div class="free" style="margin-top:12px"><div class="gift">'+ICON.gift+'</div><div><h3>Gratis</h3><p>Este evento tiene un costo de. Solo complete sus datos y aparte su lugar.</p></div></div></section>'+
+  '<section class="card"><h2>Costo</h2><div class="free" style="margin-top:12px"><div class="gift">'+ICON.gift+'</div><div><h3>$2.00</h3><p>Este evento tiene un costo. Solo complete sus datos y aparte su lugar.</p></div></div></section>'+
   '<p class="formerr" id="eForm" role="alert"></p>'+
   '<button class="cta" type="submit">Inscribirme</button></form>';
 
@@ -316,7 +315,7 @@ function renderDays(){
   $('#days').innerHTML=EVENT.days.map(function(d){
     var open=S.open===d.id, sel=(S.day===d.id)?S.time:null;
     return '<div class="day'+(open?' open':'')+'"><button type="button" class="day-h" data-day="'+d.id+'" aria-expanded="'+open+'">'+ICON.cal+
-      '<span><b>'+d.label+'</b><small>'+(sel?'Elegido: '+sel:d.times.length+' horarios: toque para elegir')+'</small></span>'+ICON.chev+'</button>'+
+      '<span><b>'+d.label+'</b><small>'+(sel?'hora: '+sel:d.times.length+' horarios: toque para elegir')+'</small></span>'+ICON.chev+'</button>'+
       (open?'<div class="times" role="radiogroup" aria-label="Horario del '+d.short+'">'+d.times.map(function(t){
         var on=sel===t;
         return '<button type="button" role="radio" aria-checked="'+on+'" class="time'+(on?' on':'')+'" data-day="'+d.id+'" data-time="'+t+'"><i></i>'+t+'</button>'}).join('')+'</div>':'')+
