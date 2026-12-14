@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Concierto Camus</title>
-<meta name="description" content="Inscripción gratuita al concierto de Camus Banda Filarmónica del Instituto Nacional Albergamo.">
+<meta name="description" content="Inscripción al concierto de Camus Banda Filarmónica del Instituto Nacional Albert.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -199,14 +199,14 @@ a.cta{display:inline-block;text-align:center;text-decoration:none}
 (function(){
 var EVENT={
   title:'Concierto Camus Banda Filarmónica',
-  note:'Concierto del Instituto Nacional Albergamo. Entrada gratuita: inscríbase para apartar su lugar.',
+  note:'Concierto del Instituto Nacional Albert. Entrada: inscríbase para apartar su lugar.',
   max:5,
   days:[
-    {id:'dom',label:'Domingo, 13 de diciembre',short:'domingo, 13 de diciembre',times:['4:00 p. m.','7:00 p. m.']}
+    {id:'dom',label:'Domingo, 13 de diciembre',short:'domingo, 13 de diciembre',times:['4:00 p. m.']}
   ],
   codes:[['sv','+503'],['gt','+502'],['hn','+504'],['mx','+52'],['us','+1']]
 };
-var KEY='rey-prometido-inscripcion';
+var KEY='Concierto-inscripcion';
 var $=function(s,r){return (r||document).querySelector(s)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function rnd(n){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='';var b=new Uint8Array(n);(window.crypto||{getRandomValues:function(x){for(var i=0;i<x.length;i++)x[i]=Math.random()*256}}).getRandomValues(b);for(var i=0;i<n;i++)o+=a[b[i]%a.length];return o}
@@ -251,7 +251,7 @@ function star(x,y,s){return STAR.replace('{x}',x).replace('{y}',y).split('{s}').
 
 function banner(){
   return '<div class="banner" role="img" aria-label="'+esc(EVENT.title)+', domingo 13 de diciembre">'+
-    '<div class="t"><span class="l1">Instituto Nacional Albergamo</span><span class="l2">Camus</span><span class="l3">Banda Filarmónica</span><span class="date">Domingo 13 de Diciembre</span></div>'+
+    '<div class="t"><span class="l1">Instituto Nacional Albert</span><span class="l2">Camus</span><span class="l3">Banda Filarmónica</span><span class="date">Domingo 13 de Diciembre</span></div>'+
     star('73%','30%',16)+star('9%','68%',26)+
     '<svg class="swirl" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48c40-26 70 18 110-6s60-20 90-2 64 22 100-4 70-12 100 6"/><path d="M0 56c50-20 80 8 130-8s70-12 100 0 70 16 170-6"/></svg>'+
   '</div>';
@@ -281,7 +281,7 @@ function renderForm(){
   var cc=EVENT.codes.map(function(c){return '<option value="'+c[1]+'">'+c[0]+' '+c[1]+'</option>'}).join('');
   $('#main').innerHTML=
   '<form id="f" novalidate style="display:contents">'+
-  '<section class="card" id="cDate"><h2>¿A qué hora asistirá?</h2><p class="sub">Elija un horario.</p><div class="days" id="days"></div><div class="err" id="eSlot"></div></section>'+
+  '<section class="card" id="cDate"><h2>hora que asistirá</h2><p class="sub">Elija el horario.</p><div class="days" id="days"></div><div class="err" id="eSlot"></div></section>'+
   '<section class="card"><h2>Sus datos</h2><p class="sub" style="margin-bottom:0">Con estos datos se arma su inscripción y su entrada con código QR.</p>'+
     '<div class="field" data-f="name"><label for="name">Nombre *</label><input id="name" type="text" autocomplete="name"><span class="err"></span></div>'+
     (mailOn()?'<div class="field" data-f="email"><label for="email">Correo (aquí le llega su entrada) *</label><input id="email" type="email" autocomplete="email" inputmode="email"><span class="err"></span></div>':'')+
@@ -291,7 +291,7 @@ function renderForm(){
   '</section>'+
   '<section class="card"><h2>Agregue a sus invitados aquí</h2><p class="sub" style="margin-bottom:0">Su familia o quien vaya con usted: hasta '+EVENT.max+' personas en total, contándole a usted.</p>'+
     '<div id="guests"></div><button type="button" class="btn-soft" id="addG">'+ICON.plus+' Agregar a otra persona</button><p class="count" id="count"></p><div class="err" id="eGuests"></div></section>'+
-  '<section class="card"><h2>Costo</h2><div class="free" style="margin-top:12px"><div class="gift">'+ICON.gift+'</div><div><h3>Gratis</h3><p>Este evento no tiene costo. Solo complete sus datos y aparte su lugar.</p></div></div></section>'+
+  '<section class="card"><h2>Costo</h2><div class="free" style="margin-top:12px"><div class="gift">'+ICON.gift+'</div><div><h3>Gratis</h3><p>Este evento tiene un costo de. Solo complete sus datos y aparte su lugar.</p></div></div></section>'+
   '<p class="formerr" id="eForm" role="alert"></p>'+
   '<button class="cta" type="submit">Inscribirme</button></form>';
 
@@ -396,7 +396,7 @@ function makePdf(r){
     if(i)doc.addPage();
     doc.setFillColor(92,10,14);doc.rect(0,0,W,54,'F');
     doc.setTextColor(246,230,214);
-    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('INSTITUTO NACIONAL ALBERGAMO',W/2,15,{align:'center',charSpace:0.5});
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('INSTITUTO NACIONAL ALBERT',W/2,15,{align:'center',charSpace:0.5});
     doc.setFont('times','bolditalic');doc.setFontSize(34);doc.text('Camus',W/2,31,{align:'center'});
     doc.setFontSize(17);doc.text('Banda Filarmónica',W/2,41,{align:'center'});
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('ENTRADA GRATIS',W/2,49,{align:'center',charSpace:0.5});
@@ -442,7 +442,7 @@ function renderDone(r){
     var svg=qrSvg(ticketText(r,p));
     return '<div class="ticket"><div class="qr">'+(svg||'<div class="qr-fallback">Código no disponible</div>')+'</div>'+
       '<div class="nm">'+esc(p.name)+'</div><div class="fr">Entrada gratis</div><div class="va">Va a: '+va+'</div><code>'+p.code+'</code></div>'}).join('');
-  var list=r.people.map(function(p){return '<li><span>'+esc(p.name)+'</span><span>Entrada gratis</span></li>'}).join('');
+  var list=r.people.map(function(p){return '<li><span>'+esc(p.name)+'</span><span>Entrada</span></li>'}).join('');
   $('#main').innerHTML=
   '<section class="card"><div class="status"><span class="ok">Inscripción confirmada</span><span style="color:var(--muted);font-size:12.5px">Sin costo</span></div>'+
     '<div class="tip"><div><b>Su entrada en PDF</b><small>Descárguela y tenga su código a mano aunque pierda este enlace.</small></div><button type="button" class="cta" id="dl">Descargar entrada</button></div>'+
@@ -545,9 +545,9 @@ function makeDB(){
 function isDoorHash(h){return h==='#puerta'||h.indexOf('#t-')===0}
 function showDoor(){
   stopCam();
-  $('#heroIn').innerHTML='<span class="pill">Equipo de puerta</span><h1>Control de entrada</h1><p class="note">'+esc(EVENT.title)+'</p><p class="note"><a class="back" href="#">← Volver a la inscripción</a></p>';
+  $('#heroIn').innerHTML='<span class="pill">Control de entrada</span><h1>Control de entrada</h1><p class="note">'+esc(EVENT.title)+'</p><p class="note"><a class="back" href="#">← Volver a la inscripción</a></p>';
   if(!pinPassed){
-    $('#main').innerHTML='<section class="card"><h2>Solo para el equipo</h2><p class="sub">Escriba la clave del equipo de puerta.</p><form id="pf" class="scanrow"><input id="pin" type="password" autocomplete="off" aria-label="Clave del equipo"><button class="cta" type="submit">Entrar</button></form><p class="err" id="pinErr" style="margin-top:8px"></p></section>';
+    $('#main').innerHTML='<section class="card"><h2>Solo para el equipo</h2><p class="sub">Escriba la clave del Control de entrada.</p><form id="pf" class="scanrow"><input id="pin" type="password" autocomplete="off" aria-label="Clave del equipo"><button class="cta" type="submit">Entrar</button></form><p class="err" id="pinErr" style="margin-top:8px"></p></section>';
     $('#pf').addEventListener('submit',function(e){e.preventDefault();if(sha256($('#pin').value)===CONFIG.PIN_HASH){pinPassed=true;showDoor()}else{$('#pinErr').textContent='Clave incorrecta.';$('#pin').select()}});
     return;
   }
