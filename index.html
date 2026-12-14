@@ -465,7 +465,7 @@ var CONFIG={
   DB_URL:'https://concierto-camus-default-rtdb.firebaseio.com',
   PIN_HASH:'df12f6825699e134bd843c24d896595f7cdae70379e54110f635dc11e93bd9c7',
   /* Envío de la entrada por correo (EmailJS). Mientras falte alguno de estos tres, no se pide correo. */
-  EMAIL:{PUBLIC_KEY:'',SERVICE_ID:'',TEMPLATE_ID:''}
+  EMAIL:{PUBLIC_KEY:'1IPnSfrAJi9RUfUQZ',SERVICE_ID:'Email Templates',TEMPLATE_ID:'template_ocvom3r'}
 };
 function mailOn(){var e=CONFIG.EMAIL;return !!(e.PUBLIC_KEY&&e.SERVICE_ID&&e.TEMPLATE_ID)}
 function qrImgUrl(text){return 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&color=5c0a0e&data='+encodeURIComponent(text)}
